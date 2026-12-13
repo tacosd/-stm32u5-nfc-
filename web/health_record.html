@@ -1,0 +1,863 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>STM32 健康档案</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f8f6;
+      --panel: #ffffff;
+      --panel-soft: #eef7f3;
+      --ink: #172421;
+      --muted: #687a74;
+      --line: #dce8e3;
+      --green: #1f9b74;
+      --green-dark: #147457;
+      --green-soft: #dff3ec;
+      --red: #df6159;
+      --red-soft: #fae8e6;
+      --sos: #d92d20;
+      --sos-dark: #8f1712;
+      --sos-soft: #fff0ee;
+      --blue: #38699f;
+      --blue-soft: #e5eef8;
+      --cyan: #28a9b7;
+      --cyan-soft: #dff5f7;
+      --amber: #b67822;
+      --amber-soft: #fff1d8;
+      --glow: rgba(31, 155, 116, .18);
+      --scan: rgba(40, 169, 183, .10);
+      --circuit: rgba(56, 105, 159, .11);
+      --shadow: 0 14px 32px rgba(28, 49, 43, .08);
+      font-family: "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --bg: #101614;
+        --panel: #171f1c;
+        --panel-soft: #13241e;
+        --ink: #edf7f3;
+        --muted: #9baba5;
+        --line: #2b3935;
+        --green-soft: #17392f;
+        --red-soft: #3b221f;
+        --sos-soft: #351816;
+        --blue-soft: #1c2a39;
+        --cyan-soft: #123238;
+        --amber-soft: #332815;
+        --glow: rgba(40, 169, 183, .18);
+        --scan: rgba(40, 169, 183, .08);
+        --circuit: rgba(40, 169, 183, .14);
+        --shadow: 0 16px 36px rgba(0, 0, 0, .25);
+      }
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      position: relative;
+      background:
+        linear-gradient(135deg, rgba(31,155,116,.10), transparent 34%),
+        linear-gradient(115deg, transparent 0 38%, var(--scan) 39%, transparent 41%),
+        repeating-linear-gradient(90deg, rgba(31,155,116,.045) 0 1px, transparent 1px 48px),
+        repeating-linear-gradient(0deg, rgba(56,105,159,.035) 0 1px, transparent 1px 48px),
+        var(--bg);
+      color: var(--ink);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      opacity: .38;
+      pointer-events: none;
+      background:
+        url("data:image/svg+xml,%3Csvg width='360' height='180' viewBox='0 0 360 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%2328a9b7' stroke-opacity='.28' stroke-width='1'%3E%3Cpath d='M24 36h66v32h52M210 28h54v48h72M44 132h72v-28h48M210 138h52v-34h62'/%3E%3Cpath d='M142 68h28M164 104h36M264 76h28'/%3E%3C/g%3E%3Cg fill='%2328a9b7' fill-opacity='.24'%3E%3Crect x='88' y='64' width='7' height='7' rx='1'/%3E%3Crect x='140' y='64' width='7' height='7' rx='1'/%3E%3Crect x='260' y='72' width='7' height='7' rx='1'/%3E%3Crect x='112' y='100' width='7' height='7' rx='1'/%3E%3Crect x='322' y='100' width='7' height='7' rx='1'/%3E%3C/g%3E%3C/svg%3E") 50% 0 / 360px 180px repeat,
+        linear-gradient(120deg, transparent 0 44%, rgba(40,169,183,.08) 45%, transparent 47%);
+      mask-image: linear-gradient(to bottom, #000, transparent 78%);
+    }
+
+    body.sos-active {
+      background:
+        linear-gradient(135deg, rgba(217,45,32,.15), transparent 32%),
+        linear-gradient(115deg, transparent 0 38%, rgba(217,45,32,.10) 39%, transparent 41%),
+        repeating-linear-gradient(90deg, rgba(217,45,32,.06) 0 1px, transparent 1px 48px),
+        repeating-linear-gradient(0deg, rgba(217,45,32,.04) 0 1px, transparent 1px 48px),
+        var(--bg);
+    }
+
+    button, input { font: inherit; }
+    .page { max-width: 1120px; margin: 0 auto; padding: 22px; position: relative; z-index: 1; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 0 20px; border-bottom: 1px solid rgba(40,169,183,.16); margin-bottom: 16px; }
+    .identity { display: flex; align-items: center; gap: 13px; min-width: 0; }
+    .avatar { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, var(--green), var(--cyan)); color: #fff; display: grid; place-items: center; font-weight: 900; letter-spacing: 0; box-shadow: 0 0 0 6px var(--green-soft), 0 12px 24px var(--glow); }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: 25px; line-height: 1.2; letter-spacing: 0; }
+    h2 { font-size: 17px; letter-spacing: 0; }
+    h3 { font-size: 14px; letter-spacing: 0; }
+    .subtle { color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .stamp { color: var(--muted); text-align: right; font-size: 13px; line-height: 1.5; white-space: nowrap; padding: 8px 10px; border: 1px solid rgba(40,169,183,.16); border-radius: 8px; background: rgba(255,255,255,.38); }
+    .grid { display: grid; gap: 16px; }
+    .sos-panel {
+      display: none;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 16px;
+      padding: 20px;
+      border-radius: 8px;
+      border: 1px solid rgba(217,45,32,.35);
+      background:
+        linear-gradient(135deg, rgba(217,45,32,.96), rgba(143,23,18,.96)),
+        repeating-linear-gradient(90deg, rgba(255,255,255,.08) 0 1px, transparent 1px 32px);
+      color: #fff;
+      box-shadow: 0 18px 42px rgba(217,45,32,.24);
+      position: relative;
+      overflow: hidden;
+    }
+    .sos-panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: .22;
+      background: url("data:image/svg+xml,%3Csvg width='420' height='70' viewBox='0 0 420 70' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 38h74l14-24 26 44 23-34 15 14h86l12-14 14 28 22-42 22 28h116' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 420px 70px repeat-x;
+      pointer-events: none;
+    }
+    .sos-content, .sos-meta { position: relative; z-index: 1; }
+    .sos-kicker { font-size: 13px; font-weight: 900; letter-spacing: .08em; opacity: .86; }
+    .sos-title { margin-top: 4px; font-size: 34px; line-height: 1.1; font-weight: 900; letter-spacing: 0; }
+    .sos-note { margin-top: 8px; color: rgba(255,255,255,.86); font-size: 14px; line-height: 1.6; }
+    .sos-meta { display: grid; gap: 8px; min-width: 170px; }
+    .sos-chip { border: 1px solid rgba(255,255,255,.32); background: rgba(255,255,255,.13); border-radius: 8px; padding: 9px 11px; font-weight: 900; text-align: center; }
+    body.sos-active .sos-panel { display: grid; }
+    body.sos-active .avatar { background: linear-gradient(135deg, var(--sos), var(--sos-dark)); box-shadow: 0 0 0 6px var(--sos-soft), 0 12px 24px rgba(217,45,32,.22); }
+    body.sos-active .hero,
+    body.sos-active .metric,
+    body.sos-active .panel {
+      border-color: rgba(217,45,32,.18);
+    }
+    .summary { grid-template-columns: minmax(0, 1.12fr) minmax(300px, .88fr); margin-bottom: 16px; }
+    .metrics { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-bottom: 16px; }
+    .lower { grid-template-columns: minmax(0, 1.25fr) minmax(300px, .75fr); margin-bottom: 16px; }
+    .panel, .hero, .metric { background: rgba(255,255,255,.92); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); position: relative; backdrop-filter: blur(10px); }
+    @media (prefers-color-scheme: dark) { .panel, .hero, .metric { background: rgba(23,31,28,.94); } }
+    .panel { padding: 18px; overflow: hidden; }
+    .panel::before, .metric::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--cyan), var(--green), transparent);
+      opacity: .42;
+      pointer-events: none;
+    }
+    .hero { min-height: 224px; padding: 22px; position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0,1fr) 152px; gap: 18px; }
+    .hero::before {
+      content: "";
+      position: absolute;
+      width: 250px;
+      height: 250px;
+      right: -76px;
+      top: -82px;
+      border-radius: 50%;
+      border: 1px solid rgba(40,169,183,.22);
+      box-shadow: inset 0 0 0 22px rgba(31,155,116,.035), 0 0 42px var(--glow);
+      pointer-events: none;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 18px;
+      height: 48px;
+      opacity: .16;
+      background: url("data:image/svg+xml,%3Csvg width='760' height='48' viewBox='0 0 760 48' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 26H86l12-18 21 36 19-30 12 12h92l10-11 12 24 19-35 18 22h459' fill='none' stroke='%231f9b74' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% 48px no-repeat;
+      pointer-events: none;
+    }
+    .hero-content { position: relative; z-index: 1; }
+    .panel-title, .metric-head, .row, .segmented { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .panel-title { margin-bottom: 13px; }
+    .panel-title h2 { display: inline-flex; align-items: center; gap: 8px; }
+    .panel-title h2::before {
+      content: "";
+      width: 14px;
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--cyan), var(--green));
+      box-shadow: 0 0 12px var(--glow);
+    }
+    .hero-title { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .pill { display: inline-flex; align-items: center; height: 27px; padding: 0 11px; border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap; }
+    .pill.ok { background: var(--green-soft); color: var(--green-dark); }
+    .pill.warn { background: var(--amber-soft); color: var(--amber); }
+    .reading-main { display: flex; align-items: baseline; gap: 10px; margin: 9px 0 6px; }
+    .reading-main strong { font-size: 58px; line-height: 1; letter-spacing: 0; }
+    .reading-main span { color: var(--muted); font-size: 16px; font-weight: 800; }
+    .meta-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin-top: 18px; }
+    .meta-item { border-top: 1px solid var(--line); padding-top: 10px; }
+    .meta-item b { display: block; font-size: 18px; margin-bottom: 2px; }
+    .score-wrap { display: grid; place-items: center; position: relative; z-index: 1; }
+    .score-ring { width: 136px; height: 136px; border-radius: 50%; background: conic-gradient(var(--green) var(--score-angle), var(--line) 0); display: grid; place-items: center; position: relative; box-shadow: 0 0 0 8px rgba(31,155,116,.06), 0 14px 30px var(--glow); }
+    .score-ring::after { content: ""; position: absolute; width: 104px; height: 104px; border-radius: 50%; background: var(--panel); }
+    .score-value { position: relative; z-index: 1; text-align: center; font-size: 31px; font-weight: 900; }
+    .score-value span { display: block; color: var(--muted); font-size: 12px; font-weight: 700; margin-top: 2px; }
+    .metric { min-height: 132px; padding: 16px; overflow: hidden; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+    .metric::after {
+      content: "";
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      width: 18px;
+      height: 18px;
+      border-right: 2px solid rgba(40,169,183,.32);
+      border-bottom: 2px solid rgba(40,169,183,.32);
+      pointer-events: none;
+    }
+    .metric:hover { transform: translateY(-2px); border-color: rgba(40,169,183,.42); box-shadow: 0 18px 34px rgba(28, 49, 43, .11); }
+    .metric-icon { width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; color: currentColor; box-shadow: inset 0 0 0 1px rgba(255,255,255,.4); }
+    .steps .metric-icon { background: var(--blue-soft); color: var(--blue); }
+    .heart .metric-icon { background: var(--red-soft); color: var(--red); }
+    .oxygen .metric-icon { background: var(--green-soft); color: var(--green); }
+    .temp .metric-icon { background: var(--amber-soft); color: var(--amber); }
+    .humidity .metric-icon { background: var(--green-soft); color: var(--green); }
+    .metric-value { font-size: 31px; font-weight: 900; line-height: 1; margin-top: 14px; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+    .metric-unit { color: var(--muted); font-size: 13px; margin-top: 6px; }
+    .profile-form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; margin-top: 12px; }
+    .field { display: grid; gap: 6px; }
+    .field label { color: var(--muted); font-size: 12px; font-weight: 800; }
+    .field input { width: 100%; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 8px; padding: 10px 11px; outline: none; transition: border-color .18s ease, box-shadow .18s ease; }
+    .field input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px var(--cyan-soft); }
+    .btn { border: 0; border-radius: 8px; padding: 10px 14px; min-height: 42px; background: linear-gradient(135deg, var(--green), var(--green-dark)); color: #fff; font-weight: 900; cursor: pointer; box-shadow: 0 10px 18px rgba(31,155,116,.18); transition: transform .16s ease, box-shadow .16s ease; }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 14px 22px rgba(31,155,116,.24); }
+    .btn.secondary { background: var(--green-soft); color: var(--green-dark); }
+    .btn.danger { background: var(--red-soft); color: var(--red); }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .status-list { display: grid; gap: 8px; }
+    .status-row { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); position: relative; }
+    .status-row::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 2px;
+      background: var(--red);
+      box-shadow: 0 0 8px rgba(223,97,89,.25);
+      flex: 0 0 auto;
+    }
+    .status-row:has(.status-value.ok)::before {
+      background: var(--green);
+      box-shadow: 0 0 8px var(--glow);
+    }
+    .status-row:last-child { border-bottom: 0; }
+    .status-name { font-size: 14px; font-weight: 800; margin-right: auto; }
+    .status-value { color: var(--red); font-size: 12px; font-weight: 900; white-space: nowrap; }
+    .status-value.ok { color: var(--green-dark); }
+    .segmented { justify-content: flex-start; flex-wrap: wrap; }
+    .segmented button { border: 1px solid var(--line); color: var(--muted); background: var(--panel); border-radius: 999px; padding: 7px 12px; cursor: pointer; font-weight: 800; transition: color .16s ease, border-color .16s ease, background .16s ease; }
+    .segmented button.active { color: #fff; border-color: var(--green); background: linear-gradient(135deg, var(--green), var(--cyan)); box-shadow: 0 8px 18px var(--glow); }
+    canvas { width: 100%; height: 224px; display: block; margin-top: 10px; border-radius: 8px; background: linear-gradient(180deg, rgba(40,169,183,.035), transparent); border: 1px solid rgba(40,169,183,.12); }
+    .chart-foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; }
+    .history-scroll { overflow-x: auto; }
+    .history-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .history-table th, .history-table td { border-bottom: 1px solid var(--line); padding: 10px 6px; text-align: left; white-space: nowrap; }
+    .history-table th { color: var(--muted); font-size: 12px; background: linear-gradient(180deg, var(--panel-soft), transparent); }
+    .history-table td { font-variant-numeric: tabular-nums; }
+    .history-table tbody tr { cursor: pointer; }
+    .history-table tbody tr:hover { background: var(--panel-soft); }
+    svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+
+    @media (max-width: 880px) {
+      .page { padding: 16px; }
+      .topbar { display: grid; }
+      .stamp { text-align: left; white-space: normal; }
+      .summary, .lower, .hero { grid-template-columns: 1fr; }
+      .sos-panel { grid-template-columns: 1fr; }
+      .score-wrap { justify-content: start; }
+      .metrics { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .profile-form { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 480px) {
+      h1 { font-size: 23px; }
+      .metrics, .meta-grid { grid-template-columns: 1fr; }
+      .reading-main strong { font-size: 48px; }
+      .sos-title { font-size: 28px; }
+      .panel, .hero, .metric { border-radius: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="identity">
+        <div class="avatar">HB</div>
+        <div>
+          <h1>个人健康档案</h1>
+          <div class="subtle">STM32U5A5 运动健康手环 · NFC 读取</div>
+        </div>
+      </div>
+      <div class="stamp">
+        <div id="recordTime">--</div>
+        <div>本次近场读取</div>
+      </div>
+    </header>
+
+    <section id="sosPanel" class="sos-panel" aria-live="polite">
+      <div class="sos-content">
+        <div class="sos-kicker">SOS EMERGENCY</div>
+        <h2 class="sos-title">手环处于 SOS 求助状态</h2>
+        <p class="sos-note">该状态来自手环 USER 键长按触发。请优先确认佩戴者安全；再次长按 USER 键退出后，重新读取 NFC 将恢复普通健康档案。</p>
+      </div>
+      <div class="sos-meta">
+        <div id="sosUser" class="sos-chip">张三</div>
+        <div id="sosTime" class="sos-chip">--</div>
+      </div>
+    </section>
+
+    <section class="grid summary">
+      <article class="hero">
+        <div class="hero-content">
+          <div class="hero-title">
+            <span id="overallPill" class="pill ok">状态良好</span>
+            <span id="motionPill" class="pill warn">静止</span>
+          </div>
+          <p class="subtle">当前心率</p>
+          <div class="reading-main">
+            <strong id="heartMain">--</strong>
+            <span>次/分</span>
+          </div>
+          <p id="heartNote" class="subtle">等待有效 PPG 数据</p>
+          <div class="meta-grid">
+            <div class="meta-item"><b id="confidenceValue">0%</b><span class="subtle">心率可信度</span></div>
+            <div class="meta-item"><b id="fingerValue">未检测</b><span class="subtle">手指接触</span></div>
+            <div class="meta-item"><b id="envValue">--</b><span class="subtle">环境读数</span></div>
+          </div>
+        </div>
+        <div class="score-wrap">
+          <div id="scoreRing" class="score-ring" style="--score-angle: 0deg">
+            <div class="score-value"><span id="scoreValue">--</span><span>档案评分</span></div>
+          </div>
+        </div>
+      </article>
+
+      <aside class="panel">
+        <div class="panel-title">
+          <h2>用户与设备</h2>
+          <span class="subtle">本机保存</span>
+        </div>
+        <div class="profile-form">
+          <div class="field">
+            <label for="patientName">姓名</label>
+            <input id="patientName" value="张三">
+          </div>
+          <div class="field">
+            <label for="patientId">编号</label>
+            <input id="patientId" value="STM32U5A5-BAND-001">
+          </div>
+          <button id="saveProfile" class="btn">保存</button>
+        </div>
+        <div class="status-list" style="margin-top:14px">
+          <div class="status-row"><span class="status-name">运动传感器</span><span id="imuStatus" class="status-value">未连接</span></div>
+          <div class="status-row"><span class="status-name">心率传感器</span><span id="ppgStatus" class="status-value">未连接</span></div>
+          <div class="status-row"><span class="status-name">NFC 标签</span><span id="nfcStatus" class="status-value">未连接</span></div>
+          <div class="status-row"><span class="status-name">温湿度传感器</span><span id="envStatus" class="status-value">未连接</span></div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="grid metrics">
+      <article class="metric steps">
+        <div class="metric-head"><span class="subtle">累计步数</span><span class="metric-icon"><svg viewBox="0 0 24 24"><path d="M9 20h6"/><path d="M12 4v16"/><path d="M8 8l4-4 4 4"/></svg></span></div>
+        <div id="stepsValue" class="metric-value">--</div>
+        <div class="metric-unit">步</div>
+      </article>
+      <article class="metric heart">
+        <div class="metric-head"><span class="subtle">心率估算</span><span class="metric-icon"><svg viewBox="0 0 24 24"><path d="M20.8 6.6a5.5 5.5 0 0 0-7.8 0L12 7.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 23l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg></span></div>
+        <div id="heartCard" class="metric-value">--</div>
+        <div class="metric-unit">次/分</div>
+      </article>
+      <article class="metric oxygen">
+        <div class="metric-head"><span class="subtle">血氧饱和度</span><span class="metric-icon"><svg viewBox="0 0 24 24"><path d="M12 2s6 6.2 6 10.8A6 6 0 0 1 6 12.8C6 8.2 12 2 12 2z"/><path d="M9.2 13.2h5.6"/><path d="M12 10.4V16"/></svg></span></div>
+        <div id="spo2Value" class="metric-value">--</div>
+        <div class="metric-unit">外周血氧 SpO2</div>
+      </article>
+      <article class="metric temp">
+        <div class="metric-head"><span class="subtle">环境温度</span><span class="metric-icon"><svg viewBox="0 0 24 24"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/><path d="M12 9v7"/></svg></span></div>
+        <div id="tempValue" class="metric-value">--</div>
+        <div class="metric-unit">摄氏度</div>
+      </article>
+      <article class="metric humidity">
+        <div class="metric-head"><span class="subtle">环境湿度</span><span class="metric-icon"><svg viewBox="0 0 24 24"><path d="M12 2s7 7.1 7 12a7 7 0 0 1-14 0c0-4.9 7-12 7-12z"/></svg></span></div>
+        <div id="humValue" class="metric-value">--</div>
+        <div class="metric-unit">相对湿度</div>
+      </article>
+    </section>
+
+    <section class="grid lower">
+      <article class="panel">
+        <div class="panel-title">
+          <div>
+            <h2>多次测量对比</h2>
+            <p id="chartLabel" class="subtle">最近 12 条 NFC 读取记录</p>
+          </div>
+          <div class="segmented" aria-label="趋势切换">
+            <button class="active" data-chart="heart">心率</button>
+            <button data-chart="spo2">血氧</button>
+            <button data-chart="steps">步数</button>
+            <button data-chart="env">环境</button>
+          </div>
+        </div>
+        <canvas id="compareChart" width="760" height="280"></canvas>
+        <div class="chart-foot">
+          <span id="chartHint" class="subtle">每次打开 NFC 链接会保存一条记录。</span>
+          <span id="historyCountMini" class="subtle">0 条</span>
+        </div>
+      </article>
+      <aside class="panel">
+        <div class="panel-title">
+          <h2>标准化档案</h2>
+          <span class="subtle">FHIR JSON</span>
+        </div>
+        <div class="status-list">
+          <div class="status-row"><span class="status-name">档案主体</span><span id="patientSummary" class="status-value ok">STM32U5A5-BAND-001</span></div>
+          <div class="status-row"><span class="status-name">采集设备</span><span class="status-value ok">STM32 手环</span></div>
+          <div class="status-row"><span class="status-name">记录类型</span><span class="status-value ok">生命体征</span></div>
+          <div class="status-row"><span class="status-name">数据来源</span><span class="status-value ok">NFC 链接</span></div>
+        </div>
+        <div class="actions">
+          <button id="exportFhir" class="btn">导出 FHIR JSON</button>
+          <button id="exportHistoryFhir" class="btn secondary">导出历史档案</button>
+          <button id="exportHistoryCsv" class="btn secondary">导出历史表格</button>
+          <button id="clearHistory" class="btn danger">清空历史</button>
+        </div>
+      </aside>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title">
+        <h2>历史记录</h2>
+        <span id="historyCount" class="subtle">0 条</span>
+      </div>
+      <div class="history-scroll">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>时间</th>
+              <th>SOS</th>
+              <th>心率</th>
+              <th>可信度</th>
+              <th>血氧</th>
+              <th>接触</th>
+              <th>步数</th>
+              <th>温度</th>
+              <th>湿度</th>
+              <th>运动</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const HISTORY_KEY = "stm32_health_history_v2";
+    const PROFILE_KEY = "stm32_health_profile_v1";
+    let chartMode = "heart";
+
+    const data = {
+      timestamp: new Date().toISOString(),
+      sos: numberParam("sos", 0),
+      steps: numberParam("steps", 1280),
+      motion: stringParam("motion", "STILL"),
+      hr: numberParam("hr", 72),
+      conf: numberParam("conf", 82),
+      finger: numberParam("finger", 1),
+      spo2: numberParam("spo2", -1),
+      spo2v: validParam("spo2v", "spo2"),
+      temp: numberParam("temp", 25),
+      hum: numberParam("hum", 33),
+      env: numberParam("env", 1),
+      imu: numberParam("imu", 1),
+      ppg: numberParam("ppg", 1),
+      nfc: numberParam("nfc", 1)
+    };
+
+    let profile = loadProfile();
+    let history = appendHistory(data);
+
+    function numberParam(name, fallback) {
+      const value = params.get(name);
+      if (value === null || value === "") return fallback;
+      const parsed = Number(value);
+      return Number.isFinite(parsed) ? parsed : fallback;
+    }
+
+    function stringParam(name, fallback) {
+      return params.get(name) || fallback;
+    }
+
+    function validParam(flagName, valueName) {
+      if (params.has(flagName)) return numberParam(flagName, 0) ? 1 : 0;
+      return params.has(valueName) ? 1 : 0;
+    }
+
+    function loadProfile() {
+      try {
+        return JSON.parse(localStorage.getItem(PROFILE_KEY)) || { name: "张三", id: "STM32U5A5-BAND-001" };
+      } catch {
+        return { name: "张三", id: "STM32U5A5-BAND-001" };
+      }
+    }
+
+    function saveProfile() {
+      profile = {
+        name: document.getElementById("patientName").value.trim() || "张三",
+        id: document.getElementById("patientId").value.trim() || "STM32U5A5-BAND-001"
+      };
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+      renderProfile();
+    }
+
+    function loadHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function appendHistory(entry) {
+      const list = loadHistory();
+      const last = list[list.length - 1];
+      const duplicate = last && Math.abs(new Date(entry.timestamp) - new Date(last.timestamp)) < 3000;
+      if (duplicate) {
+        list[list.length - 1] = entry;
+      } else {
+        list.push(entry);
+      }
+      const trimmed = list.slice(-30);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(trimmed));
+      return trimmed;
+    }
+
+    function motionText(motion) {
+      const key = String(motion).toUpperCase();
+      if (key === "WALKING") return "步行";
+      if (key === "MOVING") return "活动";
+      return "静止";
+    }
+
+    function setText(id, value) {
+      document.getElementById(id).textContent = value;
+    }
+
+    function setStatus(id, ok) {
+      const el = document.getElementById(id);
+      el.textContent = ok ? "已连接" : "未连接";
+      el.classList.toggle("ok", ok);
+    }
+
+    function calcScore() {
+      if (data.sos) return 0;
+
+      let value = 42;
+      if (data.imu) value += 10;
+      if (data.ppg) value += 10;
+      if (data.nfc) value += 8;
+      if (data.env) value += 8;
+      if (data.hr > 0) value += Math.min(16, Math.round(data.conf / 7));
+      if (data.spo2v && data.spo2 >= 90) value += 4;
+      if (data.finger) value += 3;
+      if (data.steps > 0) value += 4;
+      return Math.max(0, Math.min(100, value));
+    }
+
+    function renderProfile() {
+      document.getElementById("patientName").value = profile.name;
+      document.getElementById("patientId").value = profile.id;
+      setText("patientSummary", `${profile.name} · ${profile.id}`);
+      setText("sosUser", `${profile.name} · ${profile.id}`);
+    }
+
+    function renderCurrent() {
+      const now = new Date(data.timestamp);
+      const scoreValue = calcScore();
+      const hrText = data.hr > 0 ? String(data.hr) : "--";
+      const heartNote = data.hr > 0 ? "来自 MAX30105 的 PPG 心率估算，血氧数据会同步记录。" : (data.finger ? "已检测到接触，等待波形稳定。" : "未检测到手指接触。");
+      const envText = data.env ? `${data.temp}°C / ${data.hum}%` : "--";
+
+      setText("recordTime", now.toLocaleString("zh-CN", { hour12: false }));
+      setText("sosTime", now.toLocaleString("zh-CN", { hour12: false }));
+      setText("motionPill", motionText(data.motion));
+      setText("heartMain", hrText);
+      setText("heartCard", hrText);
+      setText("heartNote", heartNote);
+      setText("confidenceValue", `${data.conf}%`);
+      setText("fingerValue", data.finger ? "已检测" : "未检测");
+      setText("envValue", envText);
+      setText("stepsValue", Number(data.steps).toLocaleString("zh-CN"));
+      setText("spo2Value", data.spo2v ? `${data.spo2}%` : "--");
+      setText("tempValue", data.env ? `${data.temp}°C` : "--");
+      setText("humValue", data.env ? `${data.hum}%` : "--");
+      setText("scoreValue", scoreValue);
+
+      const overallPill = document.getElementById("overallPill");
+      overallPill.textContent = data.sos ? "SOS 求助中" : (scoreValue >= 75 ? "状态良好" : "建议复测");
+      overallPill.className = data.sos ? "pill warn" : (scoreValue >= 75 ? "pill ok" : "pill warn");
+      document.getElementById("scoreRing").style.setProperty("--score-angle", `${scoreValue * 3.6}deg`);
+      document.body.classList.toggle("sos-active", data.sos === 1);
+
+      setStatus("imuStatus", data.imu === 1);
+      setStatus("ppgStatus", data.ppg === 1);
+      setStatus("nfcStatus", data.nfc === 1);
+      setStatus("envStatus", data.env === 1);
+    }
+
+    function renderHistory() {
+      const body = document.getElementById("historyBody");
+      body.innerHTML = "";
+      setText("historyCount", `${history.length} 条`);
+      setText("historyCountMini", `${history.length} 条记录`);
+      history.slice().reverse().forEach(item => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${new Date(item.timestamp).toLocaleString("zh-CN", { hour12: false })}</td>
+          <td>${item.sos ? "求助中" : "正常"}</td>
+          <td>${item.hr > 0 ? item.hr + " 次/分" : "--"}</td>
+          <td>${item.conf}%</td>
+          <td>${item.spo2v ? item.spo2 + "%" : "--"}</td>
+          <td>${item.finger ? "已检测" : "未检测"}</td>
+          <td>${Number(item.steps).toLocaleString("zh-CN")}</td>
+          <td>${item.env ? item.temp + "°C" : "--"}</td>
+          <td>${item.env ? item.hum + "%" : "--"}</td>
+          <td>${motionText(item.motion)}</td>
+        `;
+        body.appendChild(tr);
+      });
+    }
+
+    function drawCompareChart() {
+      const canvas = document.getElementById("compareChart");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      const pad = 38;
+      const list = history.slice(-12);
+      const palette = getComputedStyle(document.documentElement);
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = palette.getPropertyValue("--panel").trim();
+      ctx.fillRect(0, 0, w, h);
+      drawGrid(ctx, w, h, pad, palette.getPropertyValue("--line").trim());
+
+      if (chartMode === "steps") {
+        setText("chartLabel", "累计步数变化，适合观察运动量是否增加");
+        drawSeries(ctx, list, list.map(i => Number(i.steps)), "#38699f", "步数", pad, w, h);
+        return;
+      }
+
+      if (chartMode === "spo2") {
+        setText("chartLabel", "血氧饱和度趋势，来自 MAX30105 SpO2 估算");
+        drawSeries(ctx, list, list.map(i => i.spo2v ? Number(i.spo2) : null), "#1f9b74", "血氧", pad, w, h);
+        return;
+      }
+
+      if (chartMode === "env") {
+        setText("chartLabel", "环境温湿度，来自 DHT11 读数");
+        drawSeries(ctx, list, list.map(i => i.env ? Number(i.temp) : null), "#b67822", "温度", pad, w, h);
+        drawSeries(ctx, list, list.map(i => i.env ? Number(i.hum) : null), "#1f9b74", "湿度", pad, w, h, 92);
+        return;
+      }
+
+      setText("chartLabel", "心率趋势，最近 12 条 NFC 读取记录");
+      drawSeries(ctx, list, list.map(i => i.hr > 0 ? Number(i.hr) : null), "#df6159", "心率", pad, w, h);
+      drawSeries(ctx, list, list.map(i => Number(i.conf)), "#1f9b74", "可信度", pad, w, h, 92);
+    }
+
+    function drawGrid(ctx, w, h, pad, color) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 4; i++) {
+        const y = pad + ((h - pad * 2) / 3) * i;
+        ctx.beginPath();
+        ctx.moveTo(pad, y);
+        ctx.lineTo(w - pad, y);
+        ctx.stroke();
+      }
+    }
+
+    function drawSeries(ctx, list, values, color, label, pad, w, h, legendX = 24) {
+      const clean = values.filter(v => v !== null && Number.isFinite(v));
+      if (!clean.length) {
+        ctx.fillStyle = "#687a74";
+        ctx.font = "22px Segoe UI, Arial";
+        ctx.fillText("暂无可绘制数据", pad, h / 2);
+        return;
+      }
+      const min = Math.min(...clean);
+      const max = Math.max(...clean);
+      const range = Math.max(1, max - min);
+      const low = min - range * .18;
+      const high = max + range * .18;
+
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      let started = false;
+      values.forEach((v, i) => {
+        if (v === null || !Number.isFinite(v)) return;
+        const x = pad + (list.length <= 1 ? 0 : (i / (list.length - 1)) * (w - pad * 2));
+        const y = h - pad - ((v - low) / (high - low)) * (h - pad * 2);
+        if (!started) {
+          ctx.moveTo(x, y);
+          started = true;
+        } else {
+          ctx.lineTo(x, y);
+        }
+      });
+      ctx.stroke();
+
+      values.forEach((v, i) => {
+        if (v === null || !Number.isFinite(v)) return;
+        const x = pad + (list.length <= 1 ? 0 : (i / (list.length - 1)) * (w - pad * 2));
+        const y = h - pad - ((v - low) / (high - low)) * (h - pad * 2);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(x, y, 4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.font = "17px Segoe UI, Arial";
+      ctx.fillStyle = color;
+      ctx.fillRect(legendX, 16, 18, 4);
+      ctx.fillText(label, legendX + 26, 22);
+    }
+
+    function buildFhirBundle(records = [data]) {
+      const patientId = fhirId(profile.id || "STM32U5A5-BAND-001");
+      const patientRef = `Patient/${patientId}`;
+      const deviceRef = "Device/stm32-health-band";
+      const list = Array.isArray(records) ? records : [records];
+      const entries = [
+        { resource: { resourceType: "Patient", id: patientId, name: [{ text: profile.name || "张三" }] } },
+        { resource: { resourceType: "Device", id: "stm32-health-band", deviceName: [{ name: "STM32U5A5 Health Band", type: "user-friendly-name" }] } }
+      ];
+
+      list.forEach((item, index) => {
+        const suffix = list.length > 1 ? `-${index + 1}` : "";
+        const time = item.timestamp || new Date().toISOString();
+        if (item.sos) entries.push({ resource: observation(`sos-alert${suffix}`, "sos-alert", "SOS emergency alert", 1, "告警", "{alert}", time, patientRef, deviceRef, "http://example.org/health-band") });
+        if (item.hr > 0) entries.push({ resource: observation(`heart-rate${suffix}`, "8867-4", "Heart rate", item.hr, "次/分", "/min", time, patientRef, deviceRef) });
+        if (item.spo2v) entries.push({ resource: observation(`oxygen-saturation${suffix}`, "59408-5", "Oxygen saturation in Arterial blood by Pulse oximetry", item.spo2, "%", "%", time, patientRef, deviceRef) });
+        entries.push({ resource: observation(`steps${suffix}`, "41950-7", "Number of steps in 24 hour Measured", item.steps, "步", "{steps}", time, patientRef, deviceRef) });
+        if (item.env) {
+          entries.push({ resource: observation(`ambient-temperature${suffix}`, "ambient-temperature", "Ambient temperature", item.temp, "摄氏度", "Cel", time, patientRef, deviceRef, "http://example.org/health-band") });
+          entries.push({ resource: observation(`ambient-humidity${suffix}`, "ambient-humidity", "Ambient relative humidity", item.hum, "%", "%", time, patientRef, deviceRef, "http://example.org/health-band") });
+        }
+      });
+
+      return {
+        resourceType: "Bundle",
+        type: "collection",
+        timestamp: new Date().toISOString(),
+        entry: entries
+      };
+    }
+
+    function fhirId(value) {
+      return String(value).replace(/[^A-Za-z0-9\-.]/g, "-").slice(0, 64) || "STM32U5A5-BAND-001";
+    }
+
+    function observation(id, code, display, value, unit, unitCode, time, patientRef, deviceRef, system = "http://loinc.org") {
+      return {
+        resourceType: "Observation",
+        id,
+        status: "final",
+        code: { coding: [{ system, code, display }] },
+        subject: { reference: patientRef },
+        device: { reference: deviceRef },
+        effectiveDateTime: time,
+        valueQuantity: { value, unit, system: "http://unitsofmeasure.org", code: unitCode }
+      };
+    }
+
+    function downloadText(filename, content, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportFhir(records) {
+      saveProfile();
+      const isHistory = Array.isArray(records) && records.length > 1;
+      const filename = isHistory ? `stm32-health-history-${profile.id}-${Date.now()}.json` : `stm32-health-record-${profile.id}-${Date.now()}.json`;
+      downloadText(filename, JSON.stringify(buildFhirBundle(records), null, 2), "application/fhir+json");
+    }
+
+    function csvCell(value) {
+      const text = value === null || value === undefined ? "" : String(value);
+      return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+    }
+
+    function exportHistoryCsv() {
+      saveProfile();
+      const records = history.length ? history : [data];
+      const header = ["姓名", "编号", "时间", "SOS状态", "心率(次/分)", "心率可信度(%)", "血氧SpO2(%)", "手指接触", "步数", "温度(摄氏度)", "湿度(%)", "运动状态", "运动传感器", "心率传感器", "NFC标签", "温湿度传感器"];
+      const rows = records.map(item => [
+        profile.name,
+        profile.id,
+        new Date(item.timestamp).toLocaleString("zh-CN", { hour12: false }),
+        item.sos ? "求助中" : "正常",
+        item.hr > 0 ? item.hr : "",
+        item.conf,
+        item.spo2v ? item.spo2 : "",
+        item.finger ? "已检测" : "未检测",
+        item.steps,
+        item.env ? item.temp : "",
+        item.env ? item.hum : "",
+        motionText(item.motion),
+        item.imu ? "已连接" : "未连接",
+        item.ppg ? "已连接" : "未连接",
+        item.nfc ? "已连接" : "未连接",
+        item.env ? "已连接" : "未连接"
+      ]);
+      const csv = [header, ...rows].map(row => row.map(csvCell).join(",")).join("\r\n");
+      downloadText(`stm32-health-history-${profile.id}-${Date.now()}.csv`, `\uFEFF${csv}`, "text/csv;charset=utf-8");
+    }
+
+    document.getElementById("saveProfile").addEventListener("click", saveProfile);
+    document.getElementById("exportFhir").addEventListener("click", () => exportFhir([data]));
+    document.getElementById("exportHistoryFhir").addEventListener("click", () => exportFhir(history.length ? history : [data]));
+    document.getElementById("exportHistoryCsv").addEventListener("click", exportHistoryCsv);
+    document.getElementById("clearHistory").addEventListener("click", () => {
+      localStorage.removeItem(HISTORY_KEY);
+      history = [];
+      renderHistory();
+      drawCompareChart();
+    });
+    document.querySelectorAll("[data-chart]").forEach(button => {
+      button.addEventListener("click", () => {
+        chartMode = button.dataset.chart;
+        document.querySelectorAll("[data-chart]").forEach(item => item.classList.toggle("active", item === button));
+        drawCompareChart();
+      });
+    });
+
+    renderProfile();
+    renderCurrent();
+    renderHistory();
+    drawCompareChart();
+  </script>
+</body>
+</html>

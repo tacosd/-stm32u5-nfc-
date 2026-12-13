@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="760" viewBox="0 0 1100 760">
+<defs>
+  <style>
+    .title{font-family:"Microsoft YaHei",Arial,sans-serif;font-size:46px;font-weight:700;fill:#0b2e6b}
+    .h{font-family:"Microsoft YaHei",Arial,sans-serif;font-size:36px;font-weight:700;fill:#15325f}
+    .t{font-family:"Microsoft YaHei",Arial,sans-serif;font-size:26px;font-weight:400;fill:#16324f}
+    .s{font-family:"Microsoft YaHei",Arial,sans-serif;font-size:26px;font-weight:400;fill:#456}
+    .box{fill:#f8fbff;stroke:#1d65b7;stroke-width:2;rx:14;ry:14}
+    .core{fill:#eaf5ff;stroke:#0b4ca3;stroke-width:3;rx:18;ry:18}
+    .green{fill:#f4fff6;stroke:#238a3b;stroke-width:2;rx:14;ry:14}
+    .orange{fill:#fff8ed;stroke:#c07100;stroke-width:2;rx:14;ry:14}
+    .purple{fill:#fbf6ff;stroke:#7a3fb1;stroke-width:2;rx:14;ry:14}
+    .line{stroke:#1d65b7;stroke-width:3;fill:none;marker-end:url(#arrow)}
+    .dash{stroke:#1d65b7;stroke-width:2;fill:none;stroke-dasharray:7 5;marker-end:url(#arrow)}
+    .sig{font-family:"Microsoft YaHei",Arial,sans-serif;font-size:24px;font-weight:700;fill:#0b4ca3}
+  </style>
+  <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="strokeWidth">
+    <path d="M0,0 L10,4 L0,8 z" fill="#1d65b7"/>
+  </marker>
+</defs>
+
+<text class="title" x="355" y="58" font-family="Microsoft YaHei, Arial, sans-serif" font-size="46" font-weight="700" fill="#0b2e6b">主程序运行流程图</text>
+<rect class="box" x="370" y="80" width="360" height="105"/>
+<text class="h" x="390" y="122" font-family="Microsoft YaHei, Arial, sans-serif" font-size="36" font-weight="700" fill="#15325f">初始化</text>
+<text class="s" x="390" y="156" font-family="Microsoft YaHei, Arial, sans-serif" font-size="26" fill="#456">Clock / GPIO / I2C</text>
+<rect class="box" x="370" y="215" width="360" height="105"/>
+<text class="h" x="390" y="257" font-family="Microsoft YaHei, Arial, sans-serif" font-size="36" font-weight="700" fill="#15325f">外设自检</text>
+<text class="s" x="390" y="291" font-family="Microsoft YaHei, Arial, sans-serif" font-size="26" fill="#456">IMU / PPG / NFC</text>
+<rect class="box" x="370" y="350" width="360" height="105"/>
+<text class="h" x="390" y="392" font-family="Microsoft YaHei, Arial, sans-serif" font-size="36" font-weight="700" fill="#15325f">主循环</text>
+<text class="s" x="390" y="426" font-family="Microsoft YaHei, Arial, sans-serif" font-size="26" fill="#456">tick / 中断标志</text>
+<rect class="box" x="45" y="520" width="300" height="115"/>
+<text class="h" x="65" y="562" font-family="Microsoft YaHei, Arial, sans-serif" font-size="36" font-weight="700" fill="#15325f">采样</text>
+<text class="s" x="65" y="596" font-family="Microsoft YaHei, Arial, sans-serif" font-size="26" fill="#456">IMU / PPG / DHT</text>
+<rect class="green" x="400" y="520" width="300" height="115"/>
+<text class="h" x="420" y="562" font-family="Microsoft YaHei, Arial, sans-serif" font-size="36" font-weight="700" fill="#15325f">数据更新</text>
+<text class="s" x="420" y="596" font-family="Microsoft YaHei, Arial, sans-serif" font-size="26" fill="#456">HealthData</text>
+<rect class="box" x="755" y="520" width="300" height="115"/>
+<text class="h" x="775" y="562" font-family="Microsoft YaHei, Arial, sans-serif" font-size="36" font-weight="700" fill="#15325f">输出</text>
+<text class="s" x="775" y="596" font-family="Microsoft YaHei, Arial, sans-serif" font-size="26" fill="#456">屏幕 / NFC / 串口</text>
+<rect class="orange" x="400" y="660" width="300" height="85"/>
+<text class="h" x="420" y="702" font-family="Microsoft YaHei, Arial, sans-serif" font-size="36" font-weight="700" fill="#15325f">低功耗</text>
+<text class="s" x="420" y="736" font-family="Microsoft YaHei, Arial, sans-serif" font-size="26" fill="#456">SOS / STOP2</text>
+<path class="line" d="M550,185 L550,215"/>
+<path class="line" d="M550,320 L550,350"/>
+<path class="line" d="M430,455 L195,520"/>
+<path class="line" d="M345,575 L400,575"/>
+<path class="line" d="M700,575 L755,575"/>
+<path class="line" d="M905,635 L550,660"/>
+<path class="dash" d="M400,700 L195,635"/>
+<path class="line" d="M550,660 L550,455"/>
+
+</svg>

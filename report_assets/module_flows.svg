@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800">
+<defs>
+  <style>
+    .title{font-family:"Microsoft YaHei",Arial,sans-serif;font-size:46px;font-weight:700;fill:#0b2e6b}
+    .h{font-family:"Microsoft YaHei",Arial,sans-serif;font-size:36px;font-weight:700;fill:#15325f}
+    .t{font-family:"Microsoft YaHei",Arial,sans-serif;font-size:26px;font-weight:400;fill:#16324f}
+    .s{font-family:"Microsoft YaHei",Arial,sans-serif;font-size:26px;font-weight:400;fill:#456}
+    .box{fill:#f8fbff;stroke:#1d65b7;stroke-width:2;rx:14;ry:14}
+    .core{fill:#eaf5ff;stroke:#0b4ca3;stroke-width:3;rx:18;ry:18}
+    .green{fill:#f4fff6;stroke:#238a3b;stroke-width:2;rx:14;ry:14}
+    .orange{fill:#fff8ed;stroke:#c07100;stroke-width:2;rx:14;ry:14}
+    .purple{fill:#fbf6ff;stroke:#7a3fb1;stroke-width:2;rx:14;ry:14}
+    .line{stroke:#1d65b7;stroke-width:3;fill:none;marker-end:url(#arrow)}
+    .dash{stroke:#1d65b7;stroke-width:2;fill:none;stroke-dasharray:7 5;marker-end:url(#arrow)}
+    .sig{font-family:"Microsoft YaHei",Arial,sans-serif;font-size:24px;font-weight:700;fill:#0b4ca3}
+  </style>
+  <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="strokeWidth">
+    <path d="M0,0 L10,4 L0,8 z" fill="#1d65b7"/>
+  </marker>
+</defs>
+
+<text class="title" x="385" y="58" font-family="Microsoft YaHei, Arial, sans-serif" font-size="46" font-weight="700" fill="#0b2e6b">关键软件模块流程</text>
+<text class="h" x="60" y="115" font-family="Microsoft YaHei, Arial, sans-serif" font-size="36" font-weight="700" fill="#15325f">A. PPG</text>
+<rect class="box" x="45" y="140" width="350" height="90"/>
+<text class="h" x="65" y="182" font-family="Microsoft YaHei, Arial, sans-serif" font-size="36" font-weight="700" fill="#15325f">Init</text>
+<text class="s" x="65" y="216" font-family="Microsoft YaHei, Arial, sans-serif" font-size="26" fill="#456">配置 MAX30105</text>
+<rect class="box" x="45" y="265" width="350" height="90"/>
+<text class="h" x="65" y="307" font-family="Microsoft YaHei, Arial, sans-serif" font-size="36" font-weight="700" fill="#15325f">ReadSample</text>
+<text class="s" x="65" y="341" font-family="Microsoft YaHei, Arial, sans-serif" font-size="26" fill="#456">读取 PPG</text>
+<rect class="box" x="45" y="390" width="350" height="105"/>
+<text class="h" x="65" y="432" font-family="Microsoft YaHei, Arial, sans-serif" font-size="36" font-weight="700" fill="#15325f">Process</text>
+<text class="s" x="65" y="466" font-family="Microsoft YaHei, Arial, sans-serif" font-size="26" fill="#456">心率 / 可信度</text>
+<rect class="box" x="45" y="535" width="350" height="105"/>
+<text class="h" x="65" y="577" font-family="Microsoft YaHei, Arial, sans-serif" font-size="36" font-weight="700" fill="#15325f">SetPpg</text>
+<text class="s" x="65" y="611" font-family="Microsoft YaHei, Arial, sans-serif" font-size="26" fill="#456">写入 HealthData</text>
+<path class="line" d="M220,230 L220,265"/>
+<path class="line" d="M220,355 L220,390"/>
+<path class="line" d="M220,495 L220,535"/>
+<text class="h" x="485" y="115" font-family="Microsoft YaHei, Arial, sans-serif" font-size="36" font-weight="700" fill="#15325f">B. NFC</text>
+<rect class="box" x="465" y="140" width="350" height="90"/>
+<text class="h" x="485" y="182" font-family="Microsoft YaHei, Arial, sans-serif" font-size="36" font-weight="700" fill="#15325f">Init</text>
+<text class="s" x="485" y="216" font-family="Microsoft YaHei, Arial, sans-serif" font-size="26" fill="#456">探测标签</text>
+<rect class="box" x="465" y="265" width="350" height="105"/>
+<text class="h" x="485" y="307" font-family="Microsoft YaHei, Arial, sans-serif" font-size="36" font-weight="700" fill="#15325f">FormatUrl</text>
+<text class="s" x="485" y="341" font-family="Microsoft YaHei, Arial, sans-serif" font-size="26" fill="#456">生成 URL</text>
+<rect class="box" x="465" y="410" width="350" height="105"/>
+<text class="h" x="485" y="452" font-family="Microsoft YaHei, Arial, sans-serif" font-size="36" font-weight="700" fill="#15325f">PublishUri</text>
+<text class="s" x="485" y="486" font-family="Microsoft YaHei, Arial, sans-serif" font-size="26" fill="#456">写入 NDEF</text>
+<rect class="box" x="465" y="555" width="350" height="105"/>
+<text class="h" x="485" y="597" font-family="Microsoft YaHei, Arial, sans-serif" font-size="36" font-weight="700" fill="#15325f">手机读取</text>
+<text class="s" x="485" y="631" font-family="Microsoft YaHei, Arial, sans-serif" font-size="26" fill="#456">打开网页</text>
+<path class="line" d="M640,230 L640,265"/>
+<path class="line" d="M640,370 L640,410"/>
+<path class="line" d="M640,515 L640,555"/>
+<text class="h" x="910" y="115" font-family="Microsoft YaHei, Arial, sans-serif" font-size="36" font-weight="700" fill="#15325f">C. SOS/功耗</text>
+<rect class="box" x="885" y="140" width="350" height="90"/>
+<text class="h" x="905" y="182" font-family="Microsoft YaHei, Arial, sans-serif" font-size="36" font-weight="700" fill="#15325f">Button</text>
+<text class="s" x="905" y="216" font-family="Microsoft YaHei, Arial, sans-serif" font-size="26" fill="#456">长按检测</text>
+<rect class="box" x="885" y="265" width="350" height="90"/>
+<text class="h" x="905" y="307" font-family="Microsoft YaHei, Arial, sans-serif" font-size="36" font-weight="700" fill="#15325f">SOS Set</text>
+<text class="s" x="905" y="341" font-family="Microsoft YaHei, Arial, sans-serif" font-size="26" fill="#456">屏幕 / 蜂鸣器</text>
+<rect class="box" x="885" y="390" width="350" height="105"/>
+<text class="h" x="905" y="432" font-family="Microsoft YaHei, Arial, sans-serif" font-size="36" font-weight="700" fill="#15325f">Power</text>
+<text class="s" x="905" y="466" font-family="Microsoft YaHei, Arial, sans-serif" font-size="26" fill="#456">熄屏 / 外设</text>
+<rect class="box" x="885" y="535" width="350" height="105"/>
+<text class="h" x="905" y="577" font-family="Microsoft YaHei, Arial, sans-serif" font-size="36" font-weight="700" fill="#15325f">STOP2</text>
+<text class="s" x="905" y="611" font-family="Microsoft YaHei, Arial, sans-serif" font-size="26" fill="#456">低功耗休眠</text>
+<path class="line" d="M1060,230 L1060,265"/>
+<path class="line" d="M1060,355 L1060,390"/>
+<path class="line" d="M1060,495 L1060,535"/>
+
+</svg>
