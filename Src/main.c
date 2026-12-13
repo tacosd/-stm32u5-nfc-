@@ -104,7 +104,9 @@ typedef enum
 #define MAX30105_POLL_FALLBACK_INTERVAL_MS MAX30105_SAMPLE_INTERVAL_MS
 #define HEALTH_PRINT_SLEEP_INTERVAL_MS 5000U
 #define NFC_HEALTH_SLEEP_PUBLISH_INTERVAL_MS 60000U
-#define HEALTH_RECORD_WEB_URL          "http://10.138.143.132:54321/health_record.html"
+#ifndef HEALTH_RECORD_WEB_URL
+#define HEALTH_RECORD_WEB_URL          ""
+#endif
 #define BOARD_LED_DIAG_ENABLE           0U
 #define DISPLAY_REFRESH_INTERVAL_MS     500U
 #define SOS_DISPLAY_REFRESH_INTERVAL_MS 500U
@@ -295,19 +297,28 @@ static void health_print_summary(void)
 
 static HAL_StatusTypeDef nfc_publish_if_changed(void)
 {
-  char nfc_text[NFC_HEALTH_URI_MAX + 1U];
+  char nfc_text[sizeof(last_nfc_text)];
+  const uint8_t use_web_url = (HEALTH_RECORD_WEB_URL[0] != '\0');
+  HAL_StatusTypeDef status;
 
-  (void)HealthData_FormatNfcUrl(&health_data,
-                                HEALTH_RECORD_WEB_URL,
-                                nfc_text,
-                                sizeof(nfc_text));
+  if (use_web_url)
+  {
+    (void)HealthData_FormatNfcUrl(&health_data, HEALTH_RECORD_WEB_URL,
+                                  nfc_text, sizeof(nfc_text));
+  }
+  else
+  {
+    (void)HealthData_FormatNfcText(&health_data, nfc_text, sizeof(nfc_text));
+  }
 
   if (strcmp(nfc_text, last_nfc_text) == 0)
   {
     return HAL_OK;
   }
 
-  if (NFC_Health_PublishUri(&nfc_health_ctx, nfc_text) != HAL_OK)
+  status = use_web_url ? NFC_Health_PublishUri(&nfc_health_ctx, nfc_text)
+                       : NFC_Health_PublishText(&nfc_health_ctx, nfc_text);
+  if (status != HAL_OK)
   {
     return HAL_ERROR;
   }
